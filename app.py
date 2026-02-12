@@ -19,7 +19,9 @@ def get_weather(city):
             "appid": OPENWEATHERMAP_API_KEY,
             "units": "metric",
         }
-        response = requests.get(f"{BASE_URL}/weather", params=params, timeout=10)
+        response = requests.get(f"{BASE_URL}/weather",
+                                params=params,
+                                timeout=10)
 
         if response.status_code == 404:
             return None, "City not found. Please check the name and try again."
@@ -65,7 +67,9 @@ def get_forecast(city):
             "units": "metric",
             "cnt": 40,
         }
-        response = requests.get(f"{BASE_URL}/forecast", params=params, timeout=10)
+        response = requests.get(f"{BASE_URL}/forecast",
+                                params=params,
+                                timeout=10)
 
         if response.status_code != 200:
             return None
@@ -80,7 +84,8 @@ def get_forecast(city):
                     "temp": round(item["main"]["temp"]),
                     "temp_min": round(item["main"]["temp_min"]),
                     "temp_max": round(item["main"]["temp_max"]),
-                    "description": item["weather"][0]["description"].capitalize(),
+                    "description":
+                    item["weather"][0]["description"].capitalize(),
                     "icon": item["weather"][0]["icon"],
                 }
 
@@ -109,4 +114,5 @@ def api_weather():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
