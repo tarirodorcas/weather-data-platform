@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Weather App</h1>
+        <p class="subtitle">Search for current weather in any city</p>
+
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name..." autocomplete="off">
+            <button id="searchBtn" onclick="searchWeather()">Search</button>
+        </div>
+
+        <div id="error" class="error-message hidden"></div>
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Fetching weather data...</p>
+        </div>
+        <div id="noKey" class="no-key-notice hidden"></div>
+        <div id="weatherResult" class="hidden"></div>
+    </div>
+
+    <script>
+        const cityInput = document.getElementById('cityInput');
+        const errorDiv = document.getElementById('error');
+        const loadingDiv = document.getElementById('loading');
+        const noKeyDiv = document.getElementById('noKey');
+        const resultDiv = document.getElementById('weatherResult');
+
+        cityInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchWeather();
+        });
+
+        function hideAll() {
+            errorDiv.classList.add('hidden');
+            loadingDiv.classList.add('hidden');
+            noKeyDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+
+        async function searchWeather() {
+            const city = cityInput.value.trim();
+            if (!city) {
+                hideAll();
+                errorDiv.textContent = 'Please enter a city name.';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            hideAll();
+            loadingDiv.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+                const data = await response.json();
+
+                hideAll();
+
+                if (data.error) {
+                    if (data.error.includes('API key')) {
+                        noKeyDiv.innerHTML = `
+                            <p><strong>API Key Required</strong></p>
+                            <p>To use this weather app, you need a free OpenWeatherMap API key.</p>
+                            <p>1. Sign up at <a href="https://openweathermap.org/api" target="_blank">openweathermap.org</a></p>
+                            <p>2. Add your key as the <code>OPENWEATHERMAP_API_KEY</code> secret</p>
+                        `;
+                        noKeyDiv.classList.remove('hidden');
+                    } else {
+                        errorDiv.textContent = data.error;
+                        errorDiv.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                const w = data.weather;
+                let html = `
+                    <div class="weather-card">
+                        <div class="weather-header">
+                            <div class="weather-location">
+                                <h2>${w.city}</h2>
+                                <span>${w.country}</span>
+                            </div>
+                            <img class="weather-icon" src="https://openweathermap.org/img/wn/${w.icon}@2x.png" alt="${w.description}">
+                        </div>
+                        <div class="weather-temp">
+                            <span class="temp-main">${w.temp}<span class="temp-unit">&deg;C</span></span>
+                        </div>
+                        <p class="weather-desc">${w.description}</p>
+                        <p class="temp-range">Feels like ${w.feels_like}&deg;C &bull; H: ${w.temp_max}&deg; L: ${w.temp_min}&deg;</p>
+                        <div class="weather-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Humidity</div>
+                                <div class="detail-value">${w.humidity}%</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Wind</div>
+                                <div class="detail-value">${w.wind_speed} km/h</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Pressure</div>
+                                <div class="detail-value">${w.pressure} hPa</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (data.forecast && data.forecast.length > 0) {
+                    html += `
+                        <div class="forecast-card">
+                            <h3>5-Day Forecast</h3>
+                            <div class="forecast-list">
+                    `;
+                    data.forecast.forEach(f => {
+                        html += `
+                            <div class="forecast-item">
+                                <span class="forecast-date">${formatDate(f.date)}</span>
+                                <img class="forecast-icon" src="https://openweathermap.org/img/wn/${f.icon}.png" alt="${f.description}">
+                                <span class="forecast-desc">${f.description}</span>
+                                <span class="forecast-temp">${f.temp}&deg;C</span>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                }
+
+                resultDiv.innerHTML = html;
+                resultDiv.classList.remove('hidden');
+            } catch (err) {
+                hideAll();
+                errorDiv.textContent = 'Could not connect to the server. Please try again.';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
