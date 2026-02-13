@@ -119,3 +119,19 @@ def api_weather():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
+
+from fastapi import Body
+
+@app.put("/locations/{location_id}")
+def update_location(location_id: int, is_favorite: bool = Body(...), db: Session = Depends(get_db)):
+    location = db.query(Location).filter(Location.id == location_id).first()
+
+    if not location:
+        raise HTTPException(status_code=404, detail="Location not found")
+
+    location.is_favorite = is_favorite
+    db.commit()
+
+    return {"message": "Updated successfully"}
+
+
