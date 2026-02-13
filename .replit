@@ -1,8 +1,2 @@
-
-weather-app/
-  app.py
-  database.py
-  weather_service.py
-  templates/
-      home.html
-      weather.html
+[agent]
+expertMode = true
