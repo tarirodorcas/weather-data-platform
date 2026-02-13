@@ -1,20 +1,8 @@
 
-modules = ["python-3.11"]
-
-[deployment]
-deploymentTarget = "cloudrun"
-run = ["python", "app.py"]
-
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[agent]
-expertMode = true
-
-[userenv]
-
-[userenv.shared]
-
-[nix]
-packages = ["libxcrypt"]
+weather-app/
+  app.py
+  database.py
+  weather_service.py
+  templates/
+      home.html
+      weather.html
