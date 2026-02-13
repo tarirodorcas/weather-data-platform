@@ -17,3 +17,4 @@ expertMode = true
 [userenv.shared]
 
 [nix]
+packages = ["libxcrypt"]

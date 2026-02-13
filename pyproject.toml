@@ -6,5 +6,8 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.129.0",
     "flask>=3.1.2",
+    "flask-sqlalchemy>=3.1.1",
+    "pydantic>=2.12.5",
     "requests>=2.32.5",
+    "sqlalchemy>=2.0.46",
 ]
